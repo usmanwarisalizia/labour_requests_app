@@ -1,0 +1,17 @@
+{
+  "expo": {
+    "name": "Labour Requests",
+    "slug": "labour-requests",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "scheme": "labourrequests",
+    "ios": { "bundleIdentifier": "com.devsspace.labourrequests", "supportsTablet": false },
+    "android": { "package": "com.devsspace.labourrequests", "googleServicesFile": "./google-services.json", "permissions": ["POST_NOTIFICATIONS", "CAMERA"] },
+    "web": { "bundler": "metro" },
+    "plugins": [
+      "expo-notifications",
+      ["expo-image-picker", { "photosPermission": "Allow access to attach photos of the work.", "cameraPermission": "Allow camera access to take photos of the work." }]
+    ]
+  }
+}
