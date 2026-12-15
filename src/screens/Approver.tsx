@@ -19,7 +19,7 @@ export function Overview({ navigation }: any) {
   const decidedIn = (st: string) => reqs.filter((r) => r.status === st && r.decidedTs && ym(r.decidedTs) === cur).length;
   const ap = decidedIn("Approved"), de = decidedIn("Declined"), rate = ap + de ? Math.round((ap / (ap + de)) * 100) : null;
   const trend = prev ? Math.round(((inMonth - prev) / prev) * 100) : null;
-  const S = ({ l, n, d, sub }: { l: string; n: number; d: string; sub: string }) => <Card className="flex-1 p-3 mr-2 last:mr-0"><View className="flex-row items-center"><View className={`w-1.5 h-1.5 rounded-full mr-1.5 ${d}`} /><Text className="text-xs text-muted">{l}</Text></View><Text className="text-[26px] font-bold text-ink mt-1">{n}</Text><Text className="text-xs text-slate-400">{sub}</Text></Card>;
+  const stats: [string, number, string, string][] = [["Pending", pend.length, "bg-amber-500", "Needs review"], ["Approved", ap, "bg-emerald-500", month], ["Declined", de, "bg-red-500", month]];
   return (
     <Screen>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerClassName="px-4 pb-6">
@@ -47,7 +47,7 @@ export function Overview({ navigation }: any) {
             <View accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: rate ?? 0 }} className="h-1.5 rounded-full bg-slate-200 mt-2"><View className="h-1.5 rounded-full bg-brand" style={{ width: `${rate ?? 0}%` }} /></View>
           </Card>
         </View>
-        <View className="flex-row mt-3"><S l="Pending" n={pend.length} d="bg-amber-500" sub="Needs review" /><S l="Approved" n={ap} d="bg-emerald-500" sub={month} /><S l="Declined" n={de} d="bg-red-500" sub={month} /></View>
+        <View className="flex-row mt-3">{stats.map(([l, n, d, sub], i) => <Card key={l} className={`flex-1 p-3 ${i < stats.length - 1 ? "mr-2" : ""}`}><View className="flex-row items-center"><View className={`w-1.5 h-1.5 rounded-full mr-1.5 ${d}`} /><Text className="text-xs text-muted">{l}</Text></View><Text className="text-[26px] font-bold text-ink mt-1">{n}</Text><Text className="text-xs text-slate-400">{sub}</Text></Card>)}</View>
         <View className="flex-row justify-between items-center mt-6 mb-3"><Text className="text-lg font-bold text-ink">Waiting for your approval</Text>{pend.length ? <Pressable onPress={() => navigation.navigate("All requests")}><Text className="text-sm font-semibold text-brand">View all</Text></Pressable> : null}</View>
         {pend.length ? (
           <Card>

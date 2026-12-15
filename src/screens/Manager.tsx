@@ -1,5 +1,5 @@
 import React, { memo, useState } from "react";
-import { FlatList, Image, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { FlatList, Image, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Bell, Building2, Calendar, Check, ChevronDown, FileText, HardHat, Minus, Plus, Upload, Users, X } from "lucide-react-native";
 import * as ImagePicker from "expo-image-picker";
@@ -70,11 +70,12 @@ export function Home({ navigation }: any) {
               </Pressable>
             ))}
           </View>
-          <FlatList showsVerticalScrollIndicator={false} data={list} keyExtractor={(r) => r.id} contentContainerClassName="p-4 pb-28" initialNumToRender={8} windowSize={7}
+          <FlatList showsVerticalScrollIndicator={false} data={list} keyExtractor={(r) => r.id} contentContainerStyle={{ padding: 16, paddingBottom: Platform.OS === "web" ? 100 : 112 }} initialNumToRender={8} windowSize={7}
             ListEmptyComponent={<Text className="text-center text-muted mt-8">No {tab.toLowerCase()} requests.</Text>}
             renderItem={({ item }) => <ReqCard r={item} onPress={() => navigation.navigate("Details", { id: item.id })} />} />
-          <Pressable accessibilityRole="button" accessibilityLabel="New request" onPress={() => navigation.navigate("NewRequest")} className="absolute right-4 bottom-4 bg-brand h-12 px-4 rounded-full flex-row items-center shadow-lg">
-            <Plus size={18} color="#fff" /><Text className="text-white text-sm font-semibold ml-2">New request</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel="New request" onPress={() => navigation.navigate("NewRequest")}
+            style={{ position: "absolute", right: 16, bottom: Platform.OS === "web" ? 78 : 16, height: 48, paddingHorizontal: 20, borderRadius: 999, flexDirection: "row", alignItems: "center", backgroundColor: "#2563EB", shadowColor: "#000", shadowOpacity: 0.15, shadowRadius: 8, shadowOffset: { width: 0, height: 4 }, elevation: 6 }}>
+            <Plus size={18} color="#fff" /><Text style={{ color: "#fff", fontSize: 14, fontWeight: "600", marginLeft: 8 }}>New request</Text>
           </Pressable>
         </>
       )}
@@ -107,7 +108,7 @@ export function NewRequest({ navigation, route }: any) {
       const res = await fn({ mediaTypes: ["images"], allowsMultipleSelection: !camera, selectionLimit: 6 - photos.length, quality: 0.6 });
       if (!res.canceled) {
         // copy into app storage so photos survive after the picker cache is cleared
-        const saved = await Promise.all(res.assets.map(async (a, i) => { try { const to = `${FileSystem.documentDirectory}lr-${Date.now()}-${i}.jpg`; await FileSystem.copyAsync({ from: a.uri, to }); return to; } catch { return a.uri; } }));
+        const saved = await Promise.all(res.assets.map(async (a, i) => { try { if (!FileSystem.documentDirectory) return a.uri; const to = `${FileSystem.documentDirectory}lr-${Date.now()}-${i}.jpg`; await FileSystem.copyAsync({ from: a.uri, to }); return to; } catch { return a.uri; } }));
         setPhotos((p) => [...p, ...saved].slice(0, 6));
       }
     } catch { toast.error("Couldn’t open photos. Please try again."); }
@@ -166,7 +167,8 @@ export function NewRequest({ navigation, route }: any) {
 }
 
 export function Success({ route, navigation }: any) {
-  const { reqs } = useApp(); const r = reqs.find((x) => x.id === route.params.id)!;
+  const { reqs } = useApp(); const r = reqs.find((x) => x.id === route.params.id);
+  if (!r) return null;
   const Row = ({ k, v }: any) => <View className="flex-row justify-between py-3 border-b border-line/60"><Text className="text-muted">{k}</Text><Text className="font-semibold text-ink flex-1 text-right ml-4">{v}</Text></View>;
   return (
     <SafeAreaView className="flex-1 bg-bg px-4">

@@ -15,21 +15,33 @@ export const Header = ({ title, onBack, right }: any) => (
     <View className="w-8 items-end">{right ?? <MoreVertical size={20} color="#0F172A" />}</View>
   </View>
 );
-export const Facts = ({ r }: any) => (
-  <Card className="px-4 mx-4">
-    {[[(() => { const I = labourIcon(r.labour); return <I size={18} color="#64748B" />; })(), "Labour type", r.labour], [<Users size={18} color="#64748B" />, "Workers", String(r.workers)], [<Calendar size={18} color="#64748B" />, "Required date", long(r.date)]].map(([i, k, v]: any, idx) => (
-      <View key={k} className={`flex-row items-center h-12 ${idx < 2 ? "border-b border-line/60" : ""}`}>{i}<Text className="flex-1 ml-3 text-muted">{k}</Text><Text className="font-semibold text-ink">{v}</Text></View>
-    ))}
-  </Card>
-);
-export const Photos = ({ photos, onOpen }: { photos: string[]; onOpen?: (i: number) => void }) => photos.length ? (
-  <View className="px-4 mt-5">
-    <Text className="text-xs font-semibold text-muted mb-2">PHOTOS · {photos.length}</Text>
-    <View className="flex-row">{photos.slice(0, 3).map((u, i) => (
-      <Pressable key={u} onPress={() => onOpen?.(i)} className="flex-1 mr-2 last:mr-0"><Image source={{ uri: u }} accessibilityLabel={`Photo ${i + 1}`} className="w-full h-24 rounded-lg bg-slate-200" /></Pressable>
-    ))}</View>
-  </View>
-) : null;
+export const Facts = ({ r }: any) => {
+  const LabourIcon = labourIcon(r.labour);
+  const rows: [React.ReactNode, string, string][] = [
+    [<LabourIcon key="li" size={18} color="#64748B" />, "Labour type", r.labour],
+    [<Users key="us" size={18} color="#64748B" />, "Workers", String(r.workers)],
+    [<Calendar key="ca" size={18} color="#64748B" />, "Required date", long(r.date)],
+  ];
+  return (
+    <Card className="px-4 mx-4">
+      {rows.map(([icon, k, v], idx) => (
+        <View key={k} className={`flex-row items-center h-12 ${idx < 2 ? "border-b border-line/60" : ""}`}>{icon}<Text className="flex-1 ml-3 text-muted">{k}</Text><Text className="font-semibold text-ink">{v}</Text></View>
+      ))}
+    </Card>
+  );
+};
+export const Photos = ({ photos, onOpen }: { photos: string[]; onOpen?: (i: number) => void }) => {
+  const visible = photos.slice(0, 3);
+  if (!visible.length) return null;
+  return (
+    <View className="px-4 mt-5">
+      <Text className="text-xs font-semibold text-muted mb-2">PHOTOS · {photos.length}</Text>
+      <View className="flex-row">{visible.map((u, i) => (
+        <Pressable key={u} onPress={() => onOpen?.(i)} className={`flex-1 ${i < visible.length - 1 ? "mr-2" : ""}`}><Image source={{ uri: u }} accessibilityLabel={`Photo ${i + 1}`} className="w-full h-24 rounded-lg bg-slate-200" /></Pressable>
+      ))}</View>
+    </View>
+  );
+};
 
 export function Details({ route, navigation }: any) {
   const { reqs, user, remove } = useApp(); const [ask, setAsk] = React.useState(false); const r = reqs.find((x) => x.id === route.params.id);

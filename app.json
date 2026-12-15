@@ -7,7 +7,7 @@
     "userInterfaceStyle": "light",
     "scheme": "labourrequests",
     "ios": { "bundleIdentifier": "com.devsspace.labourrequests", "supportsTablet": false },
-    "android": { "package": "com.devsspace.labourrequests", "googleServicesFile": "./google-services.json", "permissions": ["POST_NOTIFICATIONS", "CAMERA"] },
+    "android": { "package": "com.devsspace.labourrequests", "permissions": ["POST_NOTIFICATIONS", "CAMERA"] },
     "web": { "bundler": "metro" },
     "plugins": [
       "expo-notifications",
