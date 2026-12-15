@@ -4,7 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import {
   Bell, Search, SlidersHorizontal, Calendar, Check, X,
   TrendingUp, TrendingDown, CircleCheck, CircleX,
-  ChevronLeft, ChevronRight, Maximize2,
+  ChevronLeft, ChevronRight, Maximize2, BrickWall, Construction, Zap,
 } from "lucide-react-native";
 import { toast } from "sonner-native";
 import { Avatar, Badge, Button, Card, Screen, Sheet, TAB_BAR_H } from "../components/ui";
@@ -12,6 +12,13 @@ import { Facts, Header, Photos } from "./Shared";
 import { useApp } from "../lib/store";
 import { Req, labourIcon } from "../lib/data";
 import { age, dayMon, dayShort, greeting } from "../lib/format";
+
+// Demo data shown on the Overview screen (always visible for approver)
+const DEMO_PENDING = [
+  { id: "d1", project: "Bayview Tower \u2013 Block B", by: "Ahmed Raza", initials: "AR", workers: 6, labour: "Masons", dateLabel: "18 Dec", due: "In 5 days", Icon: BrickWall },
+  { id: "d2", project: "Harbour Mall Car Park", by: "Sara Malik", initials: "SM", workers: 4, labour: "Steel fixers", dateLabel: "20 Dec", due: "In 7 days", Icon: Construction },
+  { id: "d3", project: "Greenfield Villas", by: "Bilal Shah", initials: "BS", workers: 2, labour: "Electricians", dateLabel: "22 Dec", due: "In 9 days", Icon: Zap },
+];
 
 export function Overview({ navigation }: any) {
   const { reqs, notifs, user } = useApp();
@@ -96,15 +103,78 @@ export function Overview({ navigation }: any) {
           ))}
         </View>
 
+        {/* ── Waiting for approval heading ── */}
         <View className="flex-row justify-between items-center mt-6 mb-3">
           <Text className="text-lg font-bold text-ink">Waiting for your approval</Text>
-          {pend.length ? (
-            <Pressable onPress={() => navigation.navigate("All requests")} accessibilityRole="button">
-              <Text className="text-sm font-semibold text-brand">View all</Text>
-            </Pressable>
-          ) : null}
+          <Pressable onPress={() => navigation.navigate("All requests")} accessibilityRole="button">
+            <Text className="text-sm font-semibold text-brand">View all</Text>
+          </Pressable>
         </View>
 
+        {/* ── Demo pending items (always shown for approver) ── */}
+        <Card>
+          {DEMO_PENDING.map((r, i) => (
+            <Pressable
+              key={r.id}
+              onPress={() => navigation.navigate("ImageApproval")}
+              accessibilityRole="button"
+              accessibilityLabel={`Review ${r.project}`}
+              className={`p-4 flex-row items-center ${i < DEMO_PENDING.length - 1 ? "border-b border-line/60" : ""}`}
+            >
+              <Avatar text={r.initials} />
+              <View className="flex-1 ml-3">
+                <Text className="font-bold text-ink" numberOfLines={1}>{r.project}</Text>
+                <Text className="text-xs text-muted">{r.by}</Text>
+                <View className="flex-row items-center mt-1">
+                  <r.Icon size={13} color="#64748B" />
+                  <Text className="text-xs text-muted ml-1 mr-3">{r.workers} {r.labour}</Text>
+                  <Calendar size={13} color="#64748B" />
+                  <Text className="text-xs text-muted ml-1">{r.dateLabel}</Text>
+                </View>
+              </View>
+              <Text className="text-xs font-semibold text-amber-600">{r.due}</Text>
+            </Pressable>
+          ))}
+        </Card>
+
+        {/* ── Project Progress Photos card ── */}
+        <View className="flex-row justify-between items-center mt-6 mb-3">
+          <Text className="text-lg font-bold text-ink">Project progress photos</Text>
+          <Pressable onPress={() => navigation.navigate("ImageApproval")} accessibilityRole="button">
+            <Text className="text-sm font-semibold text-brand">View all</Text>
+          </Pressable>
+        </View>
+        <Pressable
+          onPress={() => navigation.navigate("ImageApproval")}
+          accessibilityRole="button"
+          accessibilityLabel="Review construction progress photos"
+          className="rounded-2xl overflow-hidden mb-2"
+        >
+          <Image
+            source={{ uri: "https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=800&q=80" }}
+            style={{ width: "100%", height: 160 }}
+            resizeMode="cover"
+            accessibilityLabel="Construction site – brick partition walls"
+          />
+          <View style={{ position: "absolute", bottom: 0, left: 0, right: 0, backgroundColor: "rgba(11,19,37,0.68)", padding: 12 }}>
+            <Text style={{ color: "#fff", fontWeight: "700", fontSize: 14 }}>Level 3 – partition walls, east side</Text>
+            <Text style={{ color: "#94A3B8", fontSize: 12, marginTop: 2 }}>Added by Ahmed Raza · 13 Dec · 4 photos</Text>
+          </View>
+          <View style={{ position: "absolute", top: 10, right: 10, backgroundColor: "rgba(37,99,235,0.9)", borderRadius: 20, paddingHorizontal: 10, paddingVertical: 4 }}>
+            <Text style={{ color: "#fff", fontSize: 12, fontWeight: "600" }}>Tap to review</Text>
+          </View>
+        </Pressable>
+
+        {pend.length ? (
+          <View className="flex-row justify-between items-center mt-6 mb-3">
+            <Text className="text-lg font-bold text-ink">Live pending requests</Text>
+            {pend.length ? (
+              <Pressable onPress={() => navigation.navigate("All requests")} accessibilityRole="button">
+                <Text className="text-sm font-semibold text-brand">View all</Text>
+              </Pressable>
+            ) : null}
+          </View>
+        ) : null}
         {pend.length ? (
           <Card>
             {pend.slice(0, 3).map((r, i, arr) => {

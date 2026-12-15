@@ -21,6 +21,7 @@ import Account from "./src/screens/Account";
 import { Home, NewRequest, Success } from "./src/screens/Manager";
 import { Overview, AllRequests, Review } from "./src/screens/Approver";
 import { Details, Notifications } from "./src/screens/Shared";
+import ImageApproval from "./src/screens/ImageApproval";
 
 // SplashScreen is a no-op on web — guard it
 if (Platform.OS !== "web") {
@@ -73,6 +74,7 @@ function Routes() {
           <Stack.Screen name="NewRequest" component={NewRequest} options={{ presentation: "modal" }} />
           <Stack.Screen name="Success" component={Success} options={{ gestureEnabled: false }} />
           <Stack.Screen name="Review" component={Review} />
+          <Stack.Screen name="ImageApproval" component={ImageApproval} options={{ presentation: "fullScreenModal" }} />
         </>
       )}
     </Stack.Navigator>
@@ -91,6 +93,7 @@ const linking = {
       NewRequest: "new-request",
       Success: "success/:id",
       Review: "review/:id",
+      ImageApproval: "image-approval",
     },
   },
 };
