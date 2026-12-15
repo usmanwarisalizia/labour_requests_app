@@ -35,8 +35,15 @@ const screenOpts: any = {
   headerShown: false,
   tabBarActiveTintColor: "#2563EB",
   tabBarInactiveTintColor: "#475569",
-  tabBarLabelStyle: { fontSize: 11, fontWeight: "500" as const },
-  tabBarStyle: { height: 62, paddingBottom: 8, paddingTop: 6 },
+  tabBarLabelStyle: { fontSize: 11, fontWeight: "600" as const },
+  tabBarStyle: {
+    height: Platform.OS === "web" ? 56 : 62,
+    paddingBottom: Platform.OS === "web" ? 6 : 8,
+    paddingTop: 6,
+    borderTopWidth: 1,
+    borderTopColor: "#E2E8F0",
+    backgroundColor: "#ffffff",
+  },
 };
 
 const ManagerTabs = () => (
