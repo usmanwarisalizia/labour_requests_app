@@ -1,6 +1,7 @@
 import "./global.css";
 import { applyFont } from "./src/lib/font";
 import React from "react";
+import { Platform } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -21,12 +22,22 @@ import { Home, NewRequest, Success } from "./src/screens/Manager";
 import { Overview, AllRequests, Review } from "./src/screens/Approver";
 import { Details, Notifications } from "./src/screens/Shared";
 
-SplashScreen.preventAutoHideAsync().catch(() => {});
+// SplashScreen is a no-op on web — guard it
+if (Platform.OS !== "web") {
+  SplashScreen.preventAutoHideAsync().catch(() => {});
+}
 applyFont();
+
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 const tabOpts = (Icon: any) => ({ tabBarIcon: ({ color }: any) => <Icon size={22} color={color} /> });
-const screenOpts: any = { headerShown: false, tabBarActiveTintColor: "#2563EB", tabBarInactiveTintColor: "#475569", tabBarLabelStyle: { fontSize: 11, fontWeight: "500" }, tabBarStyle: { height: 62, paddingBottom: 8, paddingTop: 6 } };
+const screenOpts: any = {
+  headerShown: false,
+  tabBarActiveTintColor: "#2563EB",
+  tabBarInactiveTintColor: "#475569",
+  tabBarLabelStyle: { fontSize: 11, fontWeight: "500" as const },
+  tabBarStyle: { height: 62, paddingBottom: 8, paddingTop: 6 },
+};
 
 const ManagerTabs = () => (
   <Tab.Navigator screenOptions={screenOpts}>
@@ -61,16 +72,36 @@ function Routes() {
   );
 }
 
+// Web linking config — maps URL paths to screen names so browser navigation works
+const linking = {
+  prefixes: [],
+  config: {
+    screens: {
+      Login: "",
+      Main: "home",
+      Notifications: "notifications",
+      Details: "details/:id",
+      NewRequest: "new-request",
+      Success: "success/:id",
+      Review: "review/:id",
+    },
+  },
+};
+
 function App() {
   const [fontsLoaded] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold });
-  React.useEffect(() => { if (fontsLoaded) SplashScreen.hideAsync().catch(() => {}); }, [fontsLoaded]);
+  React.useEffect(() => {
+    if (fontsLoaded && Platform.OS !== "web") {
+      SplashScreen.hideAsync().catch(() => {});
+    }
+  }, [fontsLoaded]);
   if (!fontsLoaded) return null;
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <GluestackUIProvider config={config}>
           <AppProvider>
-            <NavigationContainer>
+            <NavigationContainer linking={linking}>
               <StatusBar style="dark" />
               <Routes />
             </NavigationContainer>

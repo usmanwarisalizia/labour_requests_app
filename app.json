@@ -6,9 +6,15 @@
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "scheme": "labourrequests",
+    "icon": "./assets/icon.png",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#F6F7FB"
+    },
     "ios": { "bundleIdentifier": "com.devsspace.labourrequests", "supportsTablet": false },
     "android": { "package": "com.devsspace.labourrequests", "permissions": ["POST_NOTIFICATIONS", "CAMERA"] },
-    "web": { "bundler": "metro" },
+    "web": { "bundler": "metro", "output": "single", "favicon": "./assets/favicon.png" },
     "plugins": [
       "expo-notifications",
       ["expo-image-picker", { "photosPermission": "Allow access to attach photos of the work.", "cameraPermission": "Allow camera access to take photos of the work." }]
